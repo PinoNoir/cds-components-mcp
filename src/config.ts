@@ -9,7 +9,7 @@ export class Config {
     this.config = {
       owner: config.owner || "",
       repo: config.repo || "",
-      localPath: config.localPath || path.join(os.tmpdir(), "cds-repo"),
+      localPath: config.localPath || path.join(os.tmpdir(), "super-design-system"),
       packagesPath: config.packagesPath || ["packages/components", "packages/tokens"],
       branch: config.branch || "main",
     };

@@ -1,4 +1,4 @@
-# CDS Components MCP Server
+# SDS Components MCP Server
 
 An MCP (Model Context Protocol) server for your component library and design system, enabling AI assistants to search, understand, and generate code using your components.
 
@@ -69,9 +69,9 @@ Add to your Claude Desktop config (`~/.config/claude/claude_desktop_config.json`
 ```json
 {
   "mcpServers": {
-    "cds-components": {
+    "sDS-components": {
       "command": "node",
-      "args": ["/path/to/cds-components-mcp/dist/index.js"],
+      "args": ["/path/to/sDS-components-mcp/dist/index.js"],
       "env": {
         "REPO_OWNER": "your-org",
         "REPO_NAME": "your-design-system",

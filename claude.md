@@ -1,8 +1,8 @@
-# CDS Components MCP Server - Project Guide
+# SDS Components MCP Server - Project Guide
 
 ## Project Overview
 
-**CDS Components MCP Server** is a Model Context Protocol (MCP) server that enables AI assistants to search, understand, and generate code using your component library and design system. It provides tools for component discovery, validation, and code generation.
+**SDS Components MCP Server** is a Model Context Protocol (MCP) server that enables AI assistants to search, understand, and generate code using your component library and design system. It provides tools for component discovery, validation, and code generation.
 
 **Tech Stack:**
 - TypeScript (ES2022, Node16 modules)
@@ -125,7 +125,7 @@
 ## File Structure
 
 ```
-cds-components-mcp/
+sDS-components-mcp/
 ├── src/
 │   ├── index.ts              # MCP server entry point, tool handlers
 │   ├── config.ts             # Configuration management
@@ -237,9 +237,9 @@ Edit `~/.config/claude/claude_desktop_config.json`:
 ```json
 {
   "mcpServers": {
-    "cds-components": {
+    "sDS-components": {
       "command": "node",
-      "args": ["/path/to/cds-components-mcp/dist/index.js"],
+      "args": ["/path/to/sDS-components-mcp/dist/index.js"],
       "env": {
         "REPO_OWNER": "your-org",
         "REPO_NAME": "your-design-system",

@@ -1,7 +1,7 @@
 {
-  "name": "cds-components-mcp",
+  "name": "sds-components-mcp",
   "version": "1.0.0",
-  "description": "MCP server for CDS Components and Styles",
+  "description": "MCP server for SDS Components and Styles",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

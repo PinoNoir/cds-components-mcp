@@ -21,7 +21,7 @@ let isInitialized = false;
 async function initialize() {
   if (isInitialized) return;
 
-  console.error("Initializing CDS Components MCP Server...");
+  console.error("Initializing SDS Components MCP Server...");
 
   // Load configuration from environment
   const envConfig = loadConfigFromEnv();
@@ -52,7 +52,7 @@ async function initialize() {
 // Create server instance
 const server = new Server(
   {
-    name: "cds-components-mcp",
+    name: "sds-components-mcp",
     version: "1.0.0",
   },
   {
@@ -361,7 +361,7 @@ ${isValid && warnings.length === 0 ? "All props are valid!" : ""}`,
         .map((p) => `${p.name}${p.required ? "" : "?"}`)
         .join(", ");
 
-      const code = `import { ${componentName} } from '${component.path.replace(/^.*\/packages/, "@cds")}';
+      const code = `import { ${componentName} } from '${component.path.replace(/^.*\/packages/, "@sds")}';
 
 export default function Example() {
   return (
@@ -395,7 +395,7 @@ ${component.props.map((p) => `- ${p.name}${p.required ? " (required)" : ""}: ${p
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error("CDS Components MCP Server running on stdio");
+  console.error("SDS Components MCP Server running on stdio");
 }
 
 main().catch((error) => {
