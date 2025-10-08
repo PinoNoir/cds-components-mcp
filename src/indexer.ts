@@ -37,9 +37,14 @@ export class DesignSystemIndexer {
     for (const packagePath of packagesPath) {
       const fullPath = path.join(repoPath, packagePath);
       if (fs.existsSync(fullPath)) {
-        if (packagePath.includes("component")) {
+        // Check if this is a UI/component package
+        if (packagePath.includes("component") || packagePath.includes("-ui") || packagePath.includes("ui-")) {
+          console.error(`Indexing components in: ${packagePath}`);
           await this.indexComponents(fullPath);
-        } else if (packagePath.includes("token")) {
+        }
+        // Check if this is a tokens package
+        if (packagePath.includes("token") || packagePath.includes("tokens")) {
+          console.error(`Indexing tokens in: ${packagePath}`);
           await this.indexTokens(fullPath);
         }
       }
