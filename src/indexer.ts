@@ -43,9 +43,14 @@ export class DesignSystemIndexer {
           await this.indexComponents(fullPath);
         }
         // Check if this is a tokens package
-        if (packagePath.includes("token") || packagePath.includes("tokens")) {
+        else if (packagePath.includes("token") || packagePath.includes("tokens")) {
           console.error(`Indexing tokens in: ${packagePath}`);
           await this.indexTokens(fullPath);
+        }
+        // Check if this is a styles package
+        else if (packagePath.includes("style") || packagePath.includes("styles")) {
+          console.error(`Indexing styles/tokens in: ${packagePath}`);
+          await this.indexTokens(fullPath); // Treat styles as tokens for now
         }
       }
     }
@@ -177,23 +182,35 @@ export class DesignSystemIndexer {
             !entry.name.startsWith(".") &&
             entry.name !== "node_modules" &&
             entry.name !== "dist" &&
-            entry.name !== "build"
+            entry.name !== "build" &&
+            entry.name !== "scripts"
           ) {
             traverse(fullPath);
           }
         } else if (entry.isFile()) {
-          // Match token files
+          // Match token/style files - be more inclusive
+          // Look for common token/style file extensions
           if (
-            entry.name.includes("token") ||
-            entry.name.includes("theme") ||
-            entry.name.includes("variable")
+            entry.name.endsWith(".json") ||
+            entry.name.endsWith(".ts") ||
+            entry.name.endsWith(".js") ||
+            entry.name.endsWith(".css") ||
+            entry.name.endsWith(".scss")
           ) {
+            // Exclude test files, stories, build artifacts, and config files
             if (
-              entry.name.endsWith(".json") ||
-              entry.name.endsWith(".ts") ||
-              entry.name.endsWith(".js") ||
-              entry.name.endsWith(".css") ||
-              entry.name.endsWith(".scss")
+              !entry.name.includes(".test.") &&
+              !entry.name.includes(".spec.") &&
+              !entry.name.includes(".stories.") &&
+              !entry.name.includes(".config.") &&
+              !entry.name.includes("eslintrc") &&
+              !entry.name.includes("prettier") &&
+              !entry.name.includes("stylelint") &&
+              !entry.name.startsWith("_") && // Skip SCSS partials for now
+              entry.name !== "package.json" &&
+              entry.name !== "tsconfig.json" &&
+              entry.name !== "build.js" &&
+              entry.name !== "watch.js"
             ) {
               files.push(fullPath);
             }

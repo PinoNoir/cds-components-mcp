@@ -1,0 +1,103 @@
+name: Publish Component Index
+
+on:
+  # Run when design system is updated
+  push:
+    branches:
+      - main
+      - develop
+
+  # Allow manual trigger
+  workflow_dispatch:
+
+  # Run weekly to keep index fresh
+  schedule:
+    - cron: '0 0 * * 0'  # Every Sunday at midnight
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write  # Needed to create releases
+
+    steps:
+      - name: Checkout MCP Server
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 10
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build index
+        env:
+          REPO_OWNER: ${{ vars.REPO_OWNER || 'your-org' }}
+          REPO_NAME: ${{ vars.REPO_NAME || 'your-design-system' }}
+          REPO_BRANCH: ${{ vars.REPO_BRANCH || 'main' }}
+          PACKAGES_PATH: ${{ vars.PACKAGES_PATH || 'packages/components,packages/tokens' }}
+        run: pnpm run build-index
+
+      - name: Get timestamp
+        id: timestamp
+        run: echo "timestamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: index-${{ steps.timestamp.outputs.timestamp }}
+          name: Component Index - ${{ steps.timestamp.outputs.timestamp }}
+          body: |
+            Automated component index build
+
+            **Configuration:**
+            - Repository: ${{ vars.REPO_OWNER }}/${{ vars.REPO_NAME }}
+            - Branch: ${{ vars.REPO_BRANCH || 'main' }}
+            - Generated: ${{ steps.timestamp.outputs.timestamp }}
+
+            **Usage:**
+            Set this in your `.env` file:
+            ```
+            INDEX_URL=https://github.com/${{ github.repository }}/releases/download/index-${{ steps.timestamp.outputs.timestamp }}/index.json
+            ```
+
+            Or use the latest release:
+            ```
+            INDEX_URL=https://github.com/${{ github.repository }}/releases/latest/download/index.json
+            ```
+          files: |
+            dist/index.json
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update latest release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: latest
+          name: Latest Component Index
+          body: |
+            Latest component index (auto-updated)
+
+            This release is automatically updated with the latest index.
+
+            **Usage:**
+            ```
+            INDEX_URL=https://github.com/${{ github.repository }}/releases/latest/download/index.json
+            ```
+          files: |
+            dist/index.json
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

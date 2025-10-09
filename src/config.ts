@@ -4,8 +4,10 @@ import os from "node:os";
 
 export class Config {
   private static config: RepoConfig;
+  private static indexUrl?: string;
+  private static cacheDir: string;
 
-  static initialize(config: Partial<RepoConfig>): void {
+  static initialize(config: Partial<RepoConfig>, indexUrl?: string, cacheDir?: string): void {
     this.config = {
       owner: config.owner || "",
       repo: config.repo || "",
@@ -13,6 +15,8 @@ export class Config {
       packagesPath: config.packagesPath || ["packages/components", "packages/tokens"],
       branch: config.branch || "main",
     };
+    this.indexUrl = indexUrl;
+    this.cacheDir = cacheDir || path.join(os.tmpdir(), ".sds-mcp-cache");
   }
 
   static get(): RepoConfig {
@@ -20,6 +24,14 @@ export class Config {
       throw new Error("Config not initialized. Call Config.initialize() first.");
     }
     return this.config;
+  }
+
+  static getIndexUrl(): string | undefined {
+    return this.indexUrl;
+  }
+
+  static getCacheDir(): string {
+    return this.cacheDir;
   }
 
   static getComponentsPath(): string {
@@ -46,4 +58,12 @@ export function loadConfigFromEnv(): Partial<RepoConfig> {
     branch: process.env.REPO_BRANCH,
     packagesPath: process.env.PACKAGES_PATH?.split(","),
   };
+}
+
+export function getIndexUrlFromEnv(): string | undefined {
+  return process.env.INDEX_URL;
+}
+
+export function getCacheDirFromEnv(): string | undefined {
+  return process.env.CACHE_DIR;
 }

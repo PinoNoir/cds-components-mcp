@@ -54,6 +54,34 @@ REPO_BRANCH=main
 PACKAGES_PATH=packages/components,packages/tokens
 ```
 
+### Hybrid Indexing Mode
+
+This server supports two indexing modes:
+
+#### 1. Remote Index (Recommended for Teams)
+
+Use a pre-built index for faster startup times. Configure the `INDEX_URL` environment variable to point to a published index:
+
+```env
+INDEX_URL=https://github.com/your-org/sds-components-mcp/releases/latest/download/index.json
+```
+
+**Benefits:**
+- Fast startup (no indexing required)
+- Consistent across team members
+- Automatic updates via GitHub Actions
+
+#### 2. Local Indexing (Default)
+
+If `INDEX_URL` is not set, the server will index your repository locally. Results are cached based on git commit hash for faster subsequent startups.
+
+**Benefits:**
+- Work with custom branches/forks
+- No network dependency
+- Full privacy
+
+The server automatically falls back to local indexing if the remote index is unavailable.
+
 ## Usage
 
 ### Running the Server
@@ -164,6 +192,60 @@ Generate code for Button component
 - **Tokens**: `.json`, `.ts`, `.js`, `.css`, `.scss`
 - **Documentation**: `.mdx`, `.md`
 
+## Publishing Pre-built Index
+
+To publish a pre-built index for your team:
+
+### Option 1: GitHub Actions (Automated)
+
+1. Configure repository variables in GitHub Settings:
+   - `REPO_OWNER`: Your design system organization/user
+   - `REPO_NAME`: Your design system repository name
+   - `REPO_BRANCH`: Branch to index (default: main)
+   - `PACKAGES_PATH`: Comma-separated package paths
+
+2. The workflow (`.github/workflows/publish-index.yml`) will:
+   - Run on push to main/develop
+   - Run weekly to keep index fresh
+   - Publish to GitHub Releases
+   - Create both timestamped and "latest" releases
+
+3. Team members can use:
+   ```env
+   INDEX_URL=https://github.com/your-org/sds-components-mcp/releases/latest/download/index.json
+   ```
+
+### Option 2: Manual Build
+
+```bash
+# Build the index locally
+pnpm run build-index
+
+# The index will be created at dist/index.json
+# Upload to your preferred hosting (CDN, S3, etc.)
+```
+
+### Option 3: NPM Package
+
+Publish the index as an NPM package:
+
+```bash
+# Build index
+pnpm run build-index
+
+# Create package.json for index
+cat > dist/package.json << EOF
+{
+  "name": "@your-org/sds-index",
+  "version": "1.0.0",
+  "main": "index.json"
+}
+EOF
+
+# Publish
+cd dist && npm publish
+```
+
 ## Development
 
 ```bash
@@ -172,6 +254,9 @@ pnpm watch
 
 # Build
 pnpm build
+
+# Build pre-built index
+pnpm run build-index
 ```
 
 ## License
