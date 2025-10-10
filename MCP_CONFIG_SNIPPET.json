@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "sds-components": {
+      "command": "node",
+      "args": [
+        "/Users/nicholasj.pino/Desktop/cds-components-mcp/dist/index.js"
+      ],
+      "env": {
+        "REPO_OWNER": "PinoNoir",
+        "REPO_NAME": "super-design-system",
+        "REPO_BRANCH": "main",
+        "LOCAL_REPO_PATH": "/Users/nicholasj.pino/Desktop/super-design-system",
+        "PACKAGES_PATH": "packages/sds-ui,packages/sds-tokens,packages/sds-styles"
+      }
+    }
+  }
+}

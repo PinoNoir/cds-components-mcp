@@ -1,263 +1,367 @@
 # SDS Components MCP Server
 
-An MCP (Model Context Protocol) server for your component library and design system, enabling AI assistants to search, understand, and generate code using your components.
+An MCP (Model Context Protocol) server that enables AI assistants to search, understand, and generate code using your design system components.
 
 ## Features
 
-- **Component Search**: Search by name, props, or functionality
-- **Component Details**: Retrieve full documentation including props, examples, and dependencies
-- **Similar Components**: Find alternatives based on requirements
-- **Prop Validation**: Check if props match library conventions
-- **Code Generation**: Generate boilerplate code with correct imports and props
+- 🔍 **Component Search** - Find components by name, props, or functionality
+- 📖 **Component Details** - Full documentation with props, examples, and dependencies
+- 🎯 **Smart Suggestions** - Find similar components based on requirements
+- ✅ **Prop Validation** - Verify component usage against schemas
+- ⚡ **Code Generation** - Generate boilerplate with correct imports
 
-## Architecture
+## Quick Start
 
-```
-src/
-├── types.ts              # TypeScript interfaces
-├── config.ts             # Configuration management
-├── repo-sync.ts          # Git repository synchronization
-├── parsers/
-│   ├── component.ts      # Parse React/TypeScript components
-│   ├── story.ts          # Parse Storybook stories
-│   ├── tokens.ts         # Parse design tokens
-│   └── mdx.ts           # Parse MDX documentation
-├── indexer.ts           # Orchestrates all parsers
-├── search.ts            # Search and similarity algorithms
-└── index.ts             # MCP server entry point
-```
-
-## Installation
+### Installation
 
 ```bash
-# Install dependencies
 pnpm install
-
-# Build the project
 pnpm build
 ```
 
-## Configuration
+### Configuration
 
-Create a `.env` file from the example:
-
-```bash
-cp .env.example .env
-```
-
-Configure your repository settings:
+Copy `.env.example` to `.env` and configure:
 
 ```env
 REPO_OWNER=your-org
-REPO_NAME=your-design-system-repo
+REPO_NAME=your-design-system
 REPO_BRANCH=main
 PACKAGES_PATH=packages/components,packages/tokens
+LOCAL_REPO_PATH=/path/to/local/repo  # Optional
 ```
 
-### Hybrid Indexing Mode
+### Indexing Modes
 
-This server supports two indexing modes:
+The server supports two indexing approaches:
 
-#### 1. Remote Index (Recommended for Teams)
-
-Use a pre-built index for faster startup times. Configure the `INDEX_URL` environment variable to point to a published index:
+#### Remote Index (Team Use)
+Fast startup using pre-built index from CDN/GitHub Releases:
 
 ```env
-INDEX_URL=https://github.com/your-org/sds-components-mcp/releases/latest/download/index.json
+INDEX_URL=https://github.com/your-org/sds-mcp/releases/latest/download/index.json
 ```
 
-**Benefits:**
-- Fast startup (no indexing required)
-- Consistent across team members
-- Automatic updates via GitHub Actions
+**Benefits:** Instant startup, consistent across team, auto-updates via CI/CD
 
-#### 2. Local Indexing (Default)
+#### Local Indexing (Development)
+Index from source with git-based caching:
 
-If `INDEX_URL` is not set, the server will index your repository locally. Results are cached based on git commit hash for faster subsequent startups.
-
-**Benefits:**
-- Work with custom branches/forks
-- No network dependency
-- Full privacy
-
-The server automatically falls back to local indexing if the remote index is unavailable.
-
-## Usage
-
-### Running the Server
-
-```bash
-node dist/index.js
+```env
+# Leave INDEX_URL empty
 ```
 
-### Configuring with Claude Desktop
+**Benefits:** Privacy, custom branches, offline support, fast re-indexing
 
-Add to your Claude Desktop config (`~/.config/claude/claude_desktop_config.json`):
+The server automatically falls back to local indexing if remote fails.
+
+---
+
+## Setup Guide
+
+### Recommended: IDE Integration
+
+This MCP server is designed for **IDE usage** where your design system package is actually installed.
+
+#### VS Code (with Claude Code Extension)
+
+1. Install the Claude Code extension
+2. Add to your workspace settings (`.vscode/settings.json`):
 
 ```json
 {
-  "mcpServers": {
-    "sDS-components": {
+  "claude.mcpServers": {
+    "sds-components": {
       "command": "node",
-      "args": ["/path/to/sDS-components-mcp/dist/index.js"],
+      "args": ["/absolute/path/to/sds-components-mcp/dist/index.js"],
       "env": {
         "REPO_OWNER": "your-org",
         "REPO_NAME": "your-design-system",
-        "REPO_BRANCH": "main",
-        "PACKAGES_PATH": "packages/components,packages/tokens"
+        "LOCAL_REPO_PATH": "/absolute/path/to/design-system",
+        "PACKAGES_PATH": "packages/sds-ui,packages/sds-tokens,packages/sds-styles"
       }
     }
   }
 }
 ```
 
+#### Cursor
+
+Add to `~/.cursor/config.json`:
+
+```json
+{
+  "mcpServers": {
+    "sds-components": {
+      "command": "node",
+      "args": ["/absolute/path/to/sds-components-mcp/dist/index.js"],
+      "env": {
+        "REPO_OWNER": "your-org",
+        "REPO_NAME": "your-design-system",
+        "LOCAL_REPO_PATH": "/absolute/path/to/design-system"
+      }
+    }
+  }
+}
+```
+
+#### Windsurf
+
+Add to MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "sds-components": {
+      "command": "node",
+      "args": ["/absolute/path/to/sds-components-mcp/dist/index.js"],
+      "env": {
+        "REPO_OWNER": "your-org",
+        "REPO_NAME": "your-design-system"
+      }
+    }
+  }
+}
+```
+
+### Alternative: Claude Desktop
+
+Add to `~/.config/claude/claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "sds-components": {
+      "command": "node",
+      "args": ["/absolute/path/to/sds-components-mcp/dist/index.js"],
+      "env": {
+        "INDEX_URL": "https://github.com/your-org/sds-mcp/releases/latest/download/index.json"
+      }
+    }
+  }
+}
+```
+
+> **⚠️ Important:** Claude Desktop's Artifacts feature has limited library support and won't be able to preview code using `@your-scope/your-package`. The MCP server works best in IDE environments where your packages are installed.
+
+---
+
 ## Available Tools
 
-### 1. search_components
+### search_components
 
-Search for components by name, props, or functionality.
+Find components by name, props, or functionality.
 
-**Arguments:**
-- `query` (string, required): Search query
-- `filterBy` (string, optional): Filter by "name", "props", "functionality", or "all"
-
-**Example:**
 ```
-Find all button components
+Find all form input components
+Search for components with loading states
 ```
 
-### 2. get_component_details
+### get_component_details
 
-Retrieve full documentation for a specific component.
+Get full documentation for a specific component.
 
-**Arguments:**
-- `componentName` (string, required): Name of the component
-
-**Example:**
 ```
-Get details for Button component
+Get details for the Button component
+Show me all props for DataTable
 ```
 
-### 3. find_similar_components
+### find_similar_components
 
-Suggest alternative components based on requirements.
+Discover alternatives based on requirements.
 
-**Arguments:**
-- `requirements` (string, required): Description of component requirements
-- `componentType` (string, optional): Type or category filter
-
-**Example:**
 ```
 Find components for displaying user profiles
+What components work for notifications?
 ```
 
-### 4. validate_component_usage
+### validate_component_usage
 
-Check if props and patterns match library conventions.
+Validate props against component schemas.
 
-**Arguments:**
-- `componentName` (string, required): Component to validate
-- `props` (object, required): Props object to validate
-
-**Example:**
 ```
-Validate Button usage with props {variant: "primary", size: "large"}
+Validate Button with {variant: "primary", size: "lg"}
+Check if these Modal props are correct
 ```
 
-### 5. generate_component_code
+### generate_component_code
 
-Generate boilerplate code with correct imports and props.
+Generate boilerplate with correct imports.
 
-**Arguments:**
-- `componentName` (string, required): Component name
-- `props` (array, optional): List of prop names
-- `includeStyles` (boolean, optional): Include style templates
-
-**Example:**
 ```
-Generate code for Button component
+Generate code for a Button component
+Create a form with Input and Button
 ```
 
-## How It Works
+---
 
-1. **Repository Sync**: Clones or pulls your design system repository
-2. **Indexing**: Parses all components, stories, tokens, and docs using TypeScript AST
-3. **Search**: Uses relevance scoring to find matching components
-4. **Tool Execution**: Returns formatted documentation and code snippets
+## Usage Examples
 
-## Supported File Types
+### In Your IDE
 
-- **Components**: `.tsx`, `.jsx`
-- **Stories**: `.stories.tsx`, `.stories.ts`
-- **Tokens**: `.json`, `.ts`, `.js`, `.css`, `.scss`
-- **Documentation**: `.mdx`, `.md`
+**Discovering Components:**
+```
+You: "What components are available for building forms?"
+Claude: *Uses search_components MCP tool*
+Claude: "Found Form, Input, Select, Checkbox, Button..."
+```
+
+**Building Features:**
+```
+You: "Build a login form with email, password, and submit button"
+Claude: *Uses get_component_details for Form, Input, Button*
+Claude: *Generates code in your project file with correct imports*
+```
+
+**Generated Code:**
+```tsx
+import { Form, Input, Button } from '@pinonoir/sds-ui';
+
+export default function LoginForm() {
+  return (
+    <Form onSubmit={handleSubmit}>
+      <Input type="email" name="email" required />
+      <Input type="password" name="password" required />
+      <Button type="submit">Login</Button>
+    </Form>
+  );
+}
+```
+
+**Validation:**
+```
+You: "Validate this Button usage"
+Claude: *Uses validate_component_usage MCP tool*
+Claude: "✅ Valid - all required props provided"
+```
+
+See [PROMPT_LIBRARY.md](./PROMPT_LIBRARY.md) for more examples.
+
+---
 
 ## Publishing Pre-built Index
 
-To publish a pre-built index for your team:
-
-### Option 1: GitHub Actions (Automated)
+### GitHub Actions (Automated)
 
 1. Configure repository variables in GitHub Settings:
-   - `REPO_OWNER`: Your design system organization/user
-   - `REPO_NAME`: Your design system repository name
-   - `REPO_BRANCH`: Branch to index (default: main)
-   - `PACKAGES_PATH`: Comma-separated package paths
+   - `REPO_OWNER`, `REPO_NAME`, `REPO_BRANCH`, `PACKAGES_PATH`
 
-2. The workflow (`.github/workflows/publish-index.yml`) will:
-   - Run on push to main/develop
-   - Run weekly to keep index fresh
-   - Publish to GitHub Releases
-   - Create both timestamped and "latest" releases
+2. The workflow `.github/workflows/publish-index.yml` automatically:
+   - Builds index on push to main/develop
+   - Publishes to GitHub Releases
+   - Runs weekly to stay fresh
 
-3. Team members can use:
+3. Team members use:
    ```env
-   INDEX_URL=https://github.com/your-org/sds-components-mcp/releases/latest/download/index.json
+   INDEX_URL=https://github.com/your-org/sds-mcp/releases/latest/download/index.json
    ```
 
-### Option 2: Manual Build
+### Manual Build
 
 ```bash
-# Build the index locally
 pnpm run build-index
-
-# The index will be created at dist/index.json
-# Upload to your preferred hosting (CDN, S3, etc.)
+# Creates dist/index.json
+# Upload to CDN, S3, etc.
 ```
 
-### Option 3: NPM Package
+---
 
-Publish the index as an NPM package:
+## Architecture
 
-```bash
-# Build index
-pnpm run build-index
-
-# Create package.json for index
-cat > dist/package.json << EOF
-{
-  "name": "@your-org/sds-index",
-  "version": "1.0.0",
-  "main": "index.json"
-}
-EOF
-
-# Publish
-cd dist && npm publish
 ```
+src/
+├── index.ts          # MCP server + tool handlers
+├── config.ts         # Configuration management
+├── cache.ts          # Git-based caching
+├── repo-sync.ts      # Repository synchronization
+├── indexer.ts        # Parser orchestration
+├── search.ts         # Search & ranking algorithms
+└── parsers/
+    ├── component.ts  # React/TypeScript components
+    ├── story.ts      # Storybook stories
+    ├── tokens.ts     # Design tokens
+    └── mdx.ts        # Documentation
+```
+
+**Indexing Flow:**
+1. Clone/update repository
+2. Parse components (TypeScript AST for props/types)
+3. Parse stories (Storybook examples)
+4. Parse tokens (JSON/TS/CSS/SCSS)
+5. Build searchable index
+6. Cache by git commit hash
+
+---
 
 ## Development
 
 ```bash
-# Watch mode for development
+# Watch mode
 pnpm watch
 
 # Build
 pnpm build
 
-# Build pre-built index
+# Build index
 pnpm run build-index
 ```
+
+---
+
+## Configuration Reference
+
+### Environment Variables
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `REPO_OWNER` | Yes* | - | GitHub org/user |
+| `REPO_NAME` | Yes* | - | Repository name |
+| `REPO_BRANCH` | No | `main` | Branch to index |
+| `PACKAGES_PATH` | No | `packages/components,packages/tokens` | Package paths |
+| `LOCAL_REPO_PATH` | No | temp dir | Local repository path |
+| `INDEX_URL` | No | - | Remote index URL |
+| `CACHE_DIR` | No | temp dir | Cache directory |
+
+\* Not required if using `INDEX_URL`
+
+### Performance
+
+| Mode | First Run | Cached | Network |
+|------|-----------|--------|---------|
+| **Remote Index** | ~2-5s | ~2-5s | Required |
+| **Local (cached)** | ~30-60s | ~2-5s | Optional |
+| **Local (fresh)** | ~30-60s | ~30-60s | Optional |
+
+---
+
+## Troubleshooting
+
+**Components not found:**
+- Verify `PACKAGES_PATH` points to correct directories
+- Check file naming (`.tsx`, `.stories.tsx`, etc.)
+- Review console output for parsing errors
+
+**Index out of date:**
+- Remote: GitHub Actions auto-rebuilds
+- Local: Pull latest changes or clear cache
+
+**Import errors in generated code:**
+- Ensure design system package is installed in your project
+- Verify package name matches published scope
+
+**Claude Desktop Artifacts not rendering:**
+- This is expected - Artifacts has limited library support
+- Use in IDE instead where packages are installed
+
+---
+
+## Resources
+
+- **[Prompt Library](./PROMPT_LIBRARY.md)** - Example prompts and workflows
+- **[MCP Documentation](https://modelcontextprotocol.io/)** - Model Context Protocol spec
+- **[Contributing](./CONTRIBUTING.md)** - Guidelines for contributions
+
+---
 
 ## License
 
